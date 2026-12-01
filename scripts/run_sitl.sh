@@ -7,7 +7,7 @@
 #   scripts/run_sitl.sh --no-mavproxy # tanpa MAVProxy (cara B, MAVROS di tcp 5760)
 #   scripts/run_sitl.sh -w            # hapus parameter tersimpan, kembali ke default
 #
-# Port sama dengan docs/sitl.md: MAVProxy di tcp 5760 -> udp 14550 (QGC),
+# Port sama dengan docgit s/sitl.md: MAVProxy di tcp 5760 -> udp 14550 (QGC),
 # MAVROS di tcp 5762 (cara A). Argumen tambahan diteruskan ke sim_vehicle.py.
 set -euo pipefail
 
