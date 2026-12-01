@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!--
+  DIBUAT OTOMATIS oleh tools/generate_pool.py. Jangan edit langsung; ubah konstanta
+  di skrip lalu jalankan ulang.
+
+  Kolam olimpiade 50 x 25 m, arena SAUVC 2027 (rulebook bagian 8, Figure 5).
+    x 0 .. 1.8      : dangkal, kedalaman 1.28 m
+    x 1.8 .. 19.3   : lantai miring 17.5 m (1.28 -> 2 m, 2.36 derajat)
+    x 19.3 .. 50    : main arena, kedalaman 2 m (30.7 m)
+  Frame model: x sepanjang kolam dari dinding dangkal, y lebar (-12.5..12.5),
+  z = 0 permukaan air.
+-->
+<sdf version="1.9">
+  <model name="sauvc_pool">
+    <static>true</static>
+    <link name="link">
+      <!-- Lantai: dangkal 1.28 m, miring, dalam 2 m -->
+      <collision name="floor_shallow_c"><pose>0.9 0 -1.38 0 0 0</pose><geometry><box><size>1.8 25 0.2</size></box></geometry></collision>
+      <visual name="floor_shallow_v"><pose>0.9 0 -1.38 0 0 0</pose><geometry><box><size>1.8 25 0.2</size></box></geometry><material><ambient>0.55 0.78 0.88 1</ambient><diffuse>0.55 0.78 0.88 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="floor_slope_c"><pose>10.545889 0 -1.739915 0 0.04112 0</pose><geometry><box><size>17.514805 25 0.2</size></box></geometry></collision>
+      <visual name="floor_slope_v"><pose>10.545889 0 -1.739915 0 0.04112 0</pose><geometry><box><size>17.514805 25 0.2</size></box></geometry><material><ambient>0.55 0.78 0.88 1</ambient><diffuse>0.55 0.78 0.88 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="floor_deep_c"><pose>34.65 0 -2.1 0 0 0</pose><geometry><box><size>30.7 25 0.2</size></box></geometry></collision>
+      <visual name="floor_deep_v"><pose>34.65 0 -2.1 0 0 0</pose><geometry><box><size>30.7 25 0.2</size></box></geometry><material><ambient>0.55 0.78 0.88 1</ambient><diffuse>0.55 0.78 0.88 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- Dinding, dari bawah lantai sampai tepi kolam -->
+      <collision name="wall_shallow_c"><pose>-0.15 0 -0.95 0 0 0</pose><geometry><box><size>0.3 25.6 2.5</size></box></geometry></collision>
+      <visual name="wall_shallow_v"><pose>-0.15 0 -0.95 0 0 0</pose><geometry><box><size>0.3 25.6 2.5</size></box></geometry><material><ambient>0.62 0.82 0.90 1</ambient><diffuse>0.62 0.82 0.90 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="wall_deep_c"><pose>50.15 0 -0.95 0 0 0</pose><geometry><box><size>0.3 25.6 2.5</size></box></geometry></collision>
+      <visual name="wall_deep_v"><pose>50.15 0 -0.95 0 0 0</pose><geometry><box><size>0.3 25.6 2.5</size></box></geometry><material><ambient>0.62 0.82 0.90 1</ambient><diffuse>0.62 0.82 0.90 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="wall_left_c"><pose>25 12.65 -0.95 0 0 0</pose><geometry><box><size>50 0.3 2.5</size></box></geometry></collision>
+      <visual name="wall_left_v"><pose>25 12.65 -0.95 0 0 0</pose><geometry><box><size>50 0.3 2.5</size></box></geometry><material><ambient>0.62 0.82 0.90 1</ambient><diffuse>0.62 0.82 0.90 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="wall_right_c"><pose>25 -12.65 -0.95 0 0 0</pose><geometry><box><size>50 0.3 2.5</size></box></geometry></collision>
+      <visual name="wall_right_v"><pose>25 -12.65 -0.95 0 0 0</pose><geometry><box><size>50 0.3 2.5</size></box></geometry><material><ambient>0.62 0.82 0.90 1</ambient><diffuse>0.62 0.82 0.90 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- Lantai di sekeliling kolam -->
+      <collision name="deck_shallow_c"><pose>-2.8 0 0.25 0 0 0</pose><geometry><box><size>5 25.6 0.1</size></box></geometry></collision>
+      <visual name="deck_shallow_v"><pose>-2.8 0 0.25 0 0 0</pose><geometry><box><size>5 25.6 0.1</size></box></geometry><material><ambient>0.80 0.80 0.78 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="deck_deep_c"><pose>52.8 0 0.25 0 0 0</pose><geometry><box><size>5 25.6 0.1</size></box></geometry></collision>
+      <visual name="deck_deep_v"><pose>52.8 0 0.25 0 0 0</pose><geometry><box><size>5 25.6 0.1</size></box></geometry><material><ambient>0.80 0.80 0.78 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="deck_left_c"><pose>25 15.3 0.25 0 0 0</pose><geometry><box><size>60.6 5 0.1</size></box></geometry></collision>
+      <visual name="deck_left_v"><pose>25 15.3 0.25 0 0 0</pose><geometry><box><size>60.6 5 0.1</size></box></geometry><material><ambient>0.80 0.80 0.78 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="deck_right_c"><pose>25 -15.3 0.25 0 0 0</pose><geometry><box><size>60.6 5 0.1</size></box></geometry></collision>
+      <visual name="deck_right_v"><pose>25 -15.3 0.25 0 0 0</pose><geometry><box><size>60.6 5 0.1</size></box></geometry><material><ambient>0.80 0.80 0.78 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- Garis lane di lantai (visual saja) -->
+      <visual name="lane1_s0_v"><pose>10.65 -8.75 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane1_s1_v"><pose>33.65 -8.75 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane1_t0_v"><pose>2 -8.75 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane1_t1_v"><pose>48 -8.75 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane2_s0_v"><pose>10.65 -6.25 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane2_s1_v"><pose>33.65 -6.25 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane2_t0_v"><pose>2 -6.25 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane2_t1_v"><pose>48 -6.25 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane3_s0_v"><pose>10.65 -3.75 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane3_s1_v"><pose>33.65 -3.75 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane3_t0_v"><pose>2 -3.75 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane3_t1_v"><pose>48 -3.75 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane4_s0_v"><pose>10.65 -1.25 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane4_s1_v"><pose>33.65 -1.25 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane4_t0_v"><pose>2 -1.25 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane4_t1_v"><pose>48 -1.25 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane5_s0_v"><pose>10.65 1.25 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane5_s1_v"><pose>33.65 1.25 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane5_t0_v"><pose>2 1.25 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane5_t1_v"><pose>48 1.25 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane6_s0_v"><pose>10.65 3.75 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane6_s1_v"><pose>33.65 3.75 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane6_t0_v"><pose>2 3.75 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane6_t1_v"><pose>48 3.75 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane7_s0_v"><pose>10.65 6.25 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane7_s1_v"><pose>33.65 6.25 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane7_t0_v"><pose>2 6.25 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane7_t1_v"><pose>48 6.25 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane8_s0_v"><pose>10.65 8.75 -1.641114 0 0.04112 0</pose><geometry><box><size>17.314636 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane8_s1_v"><pose>33.65 8.75 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane8_t0_v"><pose>2 8.75 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="lane8_t1_v"><pose>48 8.75 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- Permukaan air: visual saja, tanpa collision -->
+      <visual name="water_surface"><pose>25 0 0 0 0 0</pose><cast_shadows>false</cast_shadows><transparency>0.6</transparency><geometry><plane><normal>0 0 1</normal><size>50 25</size></plane></geometry><material><ambient>0.20 0.55 0.75 1</ambient><diffuse>0.20 0.55 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+    </link>
+  </model>
+</sdf>

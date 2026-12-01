@@ -1,0 +1,264 @@
+<?xml version="1.0"?>
+<!--
+  AUV SAUVC 2027: desain mekanik "ROV v3" (Fusion 360).
+  Mesh visual: meshes/rov_v3.obj + rov_v3.mtl, dikonversi dari
+  ~/Downloads/desainRov/ROV v3.obj (cm, Z atas) -> meter, frame FLU, origin di
+  sumbu tengah tabung utama, dan di-decimate 770k -> 211k segitiga (Blender).
+  Arah depan (+x) = sumbu +Y desain Fusion. Kalau ternyata terbalik, putar
+  mesh 180 derajat (yaw) dan tukar posisi thruster depan/belakang.
+
+  Frame model: x maju, y kiri, z atas (FLU). ArduPilotPlugin mengubahnya ke FRD.
+
+  Susunan thruster = frame ArduSub Vectored (FRAME_CONFIG = 1), sama dengan
+  sauvc-27-win/docs/architecture.md "Susunan thruster":
+
+        DEPAN (+x)
+     (2) /     \ (1)        1, 2 : horizontal depan kanan & kiri, 45 derajat
+     (6) o     o (5)        5, 6 : vertikal kanan & kiri
+     (4) \     / (3)        3, 4 : horizontal belakang kanan & kiri, 45 derajat
+
+  Posisi thruster = pusat hub rotor di mesh: horizontal (+-0.2756, +-0.1446,
+  -0.0169), vertikal (0, +-0.1679, -0.010).
+
+  Daya apung (collision = volume yang dipindahkan air):
+    tabung utama  r 0.075  L 0.50  -> 0.00884 m^3
+    2 tabung baterai r 0.0575 L 0.30 -> 0.00623 m^3
+    2 pelat samping 0.58 x 0.005 x 0.295 -> 0.00171 m^3
+    total 0.01678 m^3 -> 164.6 N. Massa 16.2 kg + 6 x 0.05 kg thruster = 16.5 kg
+    -> 161.9 N, apung positif ~0.27 kg.
+  Pusat apung z = -0.074, titik berat z = -0.10 (baterai di bawah) -> stabil
+  pasif roll/pitch. Massa & inersia masih perkiraan: ganti dengan nilai dari
+  Fusion (Properties -> Physical) setelah ROV ditimbang.
+-->
+<sdf version="1.9">
+  <model name="sauvc_auv">
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 -0.10 0 0 0</pose>
+        <mass>16.2</mass>
+        <inertia>
+          <ixx>0.35</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.60</iyy><iyz>0</iyz>
+          <izz>0.70</izz>
+        </inertia>
+      </inertial>
+
+      <!--
+        Collision primitif; volumenya menentukan daya apung. Pakai <box>, bukan
+        <cylinder>: graded_buoyancy di world hanya menghitung box & sphere.
+        Tabung diganti box bervolume sama (sisi = r * sqrt(pi)).
+      -->
+      <collision name="main_tube_collision">
+        <geometry><box><size>0.50 0.1329 0.1329</size></box></geometry>
+      </collision>
+      <collision name="battery_right_collision">
+        <pose>0 -0.10 -0.171 0 0 0</pose>
+        <geometry><box><size>0.30 0.1019 0.1019</size></box></geometry>
+      </collision>
+      <collision name="battery_left_collision">
+        <pose>0 0.10 -0.171 0 0 0</pose>
+        <geometry><box><size>0.30 0.1019 0.1019</size></box></geometry>
+      </collision>
+      <collision name="side_plate_right_collision">
+        <pose>0 -0.225 -0.101 0 0 0</pose>
+        <geometry><box><size>0.58 0.005 0.295</size></box></geometry>
+      </collision>
+      <collision name="side_plate_left_collision">
+        <pose>0 0.225 -0.101 0 0 0</pose>
+        <geometry><box><size>0.58 0.005 0.295</size></box></geometry>
+      </collision>
+
+      <visual name="rov_visual">
+        <geometry>
+          <mesh><uri>model://sauvc_auv/meshes/rov_v3.obj</uri></mesh>
+        </geometry>
+      </visual>
+
+      <!-- IMU dibaca ArduPilotPlugin (imuName). -->
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>1000</update_rate>
+      </sensor>
+
+      <!-- Sensor (kamera, sonar) ditambahkan nanti setelah world selesai. -->
+    </link>
+
+    <!--
+      Thruster. Pose link propeller diputar sehingga sumbu x-nya = arah dorong
+      positif (PWM > 1500). Yaw = arah dorong di bidang horizontal (FLU).
+      Origin link = pusat hub rotor (diukur dari mesh), sumbu x = sumbu putar.
+      Visual rotor (meshes/thrusterN_rotor.obj, sudah di frame link) ikut
+      berputar bersama joint saat Thruster system memberi dorongan; badan
+      thruster (duct, grill, motor) tetap di mesh rov_v3.obj.
+    -->
+    <!-- 1: depan kanan, dorong ke belakang-kanan -->
+    <link name="thruster1">
+      <pose>0.2756 -0.1446 -0.0169 0 0 -2.3562</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster1_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster1_joint" type="revolute">
+      <parent>base_link</parent><child>thruster1</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- 2: depan kiri, dorong ke belakang-kiri -->
+    <link name="thruster2">
+      <pose>0.2756 0.1446 -0.0169 0 0 2.3562</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster2_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster2_joint" type="revolute">
+      <parent>base_link</parent><child>thruster2</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- 3: belakang kanan, dorong ke depan-kanan -->
+    <link name="thruster3">
+      <pose>-0.2756 -0.1446 -0.0169 0 0 -0.7854</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster3_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster3_joint" type="revolute">
+      <parent>base_link</parent><child>thruster3</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- 4: belakang kiri, dorong ke depan-kiri -->
+    <link name="thruster4">
+      <pose>-0.2756 0.1446 -0.0169 0 0 0.7854</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster4_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster4_joint" type="revolute">
+      <parent>base_link</parent><child>thruster4</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- 5: vertikal kanan, dorong positif = ke bawah (throttle factor -1) -->
+    <link name="thruster5">
+      <pose>0 -0.1679 -0.010 0 1.5708 0</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster5_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster5_joint" type="revolute">
+      <parent>base_link</parent><child>thruster5</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- 6: vertikal kiri, dorong positif = ke bawah -->
+    <link name="thruster6">
+      <pose>0 0.1679 -0.010 0 1.5708 0</pose>
+      <inertial><mass>0.05</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="rotor_visual"><geometry><mesh><uri>model://sauvc_auv/meshes/thruster6_rotor.obj</uri></mesh></geometry></visual>
+    </link>
+    <joint name="thruster6_joint" type="revolute">
+      <parent>base_link</parent><child>thruster6</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e12</lower><upper>1e12</upper></limit></axis>
+    </joint>
+
+    <!-- Hambatan air (damping). Nilai awal dari model BlueROV2, setel nanti. -->
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>base_link</link_name>
+      <water_density>1000</water_density>
+      <xU>-4.03</xU>  <xUabsU>-18.18</xUabsU>
+      <yV>-6.22</yV>  <yVabsV>-21.66</yVabsV>
+      <zW>-5.18</zW>  <zWabsW>-36.99</zWabsW>
+      <kP>-0.07</kP>  <kPabsP>-1.55</kPabsP>
+      <mQ>-0.07</mQ>  <mQabsQ>-1.55</mQabsQ>
+      <nR>-0.07</nR>  <nRabsR>-1.55</nRabsR>
+    </plugin>
+
+    <!--
+      Thruster: menerima gaya dorong (N) di
+      /model/sauvc_auv/joint/thrusterN_joint/cmd_thrust (gz.msgs.Double).
+    -->
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster1_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster2_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster3_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster4_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster5_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster6_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+
+    <!-- Posisi sebenarnya (ground truth) -> /sim/ground_truth/odom -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+
+    <!--
+      Jembatan ke ArduSub SITL (--model JSON, UDP 9002).
+      PWM 1100..1900 -> (0..1 - 0.5) x 100 = -50..+50 N, kira-kira T200 di 4S.
+    -->
+    <plugin name="ArduPilotPlugin" filename="ArduPilotPlugin">
+      <fdm_addr>127.0.0.1</fdm_addr>
+      <fdm_port_in>9002</fdm_port_in>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+      <lock_step>1</lock_step>
+      <have_32_channels>0</have_32_channels>
+      <!-- model FLU -> FRD; world ENU -> NED (x Gazebo = timur) -->
+      <modelXYZToAirplaneXForwardZDown degrees="true">0 0 0 180 0 0</modelXYZToAirplaneXForwardZDown>
+      <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+      <imuName>imu_sensor</imuName>
+
+      <control channel="0">
+        <jointName>thruster1_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster1_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="1">
+        <jointName>thruster2_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster2_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="2">
+        <jointName>thruster3_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster3_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="3">
+        <jointName>thruster4_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster4_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="4">
+        <jointName>thruster5_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster5_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="5">
+        <jointName>thruster6_joint</jointName>
+        <servo_min>1100</servo_min><servo_max>1900</servo_max>
+        <type>COMMAND</type><offset>-0.5</offset><multiplier>100</multiplier>
+        <cmd_topic>/model/sauvc_auv/joint/thruster6_joint/cmd_thrust</cmd_topic>
+      </control>
+    </plugin>
+  </model>
+</sdf>

@@ -1,0 +1,48 @@
+# ros_gz_bridge: topic Gazebo -> ROS 2.
+# Topic khusus simulasi di /sim/... Topic sensor (kamera, sonar) ditambahkan nanti,
+# dengan nama sesuai sauvc-27-win/docs/architecture.md "Topic utama".
+
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+
+# --- Ground truth: posisi sebenarnya, untuk menilai localization ---
+- ros_topic_name: /sim/ground_truth/odom
+  gz_topic_name: /model/sauvc_auv/odometry
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+
+# --- Gaya dorong tiap thruster (N), untuk cek mixing ---
+- ros_topic_name: /sim/thruster/t1
+  gz_topic_name: /model/sauvc_auv/joint/thruster1_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+- ros_topic_name: /sim/thruster/t2
+  gz_topic_name: /model/sauvc_auv/joint/thruster2_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+- ros_topic_name: /sim/thruster/t3
+  gz_topic_name: /model/sauvc_auv/joint/thruster3_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+- ros_topic_name: /sim/thruster/t4
+  gz_topic_name: /model/sauvc_auv/joint/thruster4_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+- ros_topic_name: /sim/thruster/t5
+  gz_topic_name: /model/sauvc_auv/joint/thruster5_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+- ros_topic_name: /sim/thruster/t6
+  gz_topic_name: /model/sauvc_auv/joint/thruster6_joint/cmd_thrust
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS

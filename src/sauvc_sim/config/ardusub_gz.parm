@@ -1,0 +1,6 @@
+# Parameter tambahan ArduSub SITL saat fisika dari Gazebo.
+# Dimuat oleh scripts/run_sitl.sh (--add-param-file), di atas default SITL sub.parm.
+# Parameter hasil tuning Cube tetap di sauvc-27-win/firmware/ardusub_params/.
+
+# Frame Vectored, sama dengan AUV (docs/architecture.md "Susunan thruster")
+FRAME_CONFIG 1
