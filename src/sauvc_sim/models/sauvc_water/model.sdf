@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+  DIBUAT OTOMATIS oleh tools/generate_pool.py. Permukaan air polos (efek air MATI).
+  Versi realistis: model sauvc_water_fx. Pilih lewat launch arg water_fx atau
+  scripts/water_fx.sh.
+-->
+<sdf version="1.9">
+  <model name="sauvc_water">
+    <static>true</static>
+    <link name="link">
+      <visual name="water_surface"><pose>25 0 0 0 0 0</pose><cast_shadows>false</cast_shadows><geometry><plane><normal>0 0 1</normal><size>50 25</size></plane></geometry><transparency>0.6</transparency><material><ambient>0.20 0.55 0.75 1</ambient><diffuse>0.20 0.55 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+    </link>
+  </model>
+</sdf>

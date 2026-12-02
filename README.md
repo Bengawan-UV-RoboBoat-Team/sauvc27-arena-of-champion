@@ -21,6 +21,8 @@ src/sauvc_sim/
     sauvc_arena.sdf    arena SAUVC 2027: kolam sudah, props TODO
   models/
     sauvc_pool/        kolam 50 x 25 m (DIBUAT OTOMATIS, jangan edit langsung)
+    sauvc_water/       permukaan air polos (DIBUAT OTOMATIS)
+    sauvc_water_fx/    air realistis (DIBUAT OTOMATIS, kecuali shader materials/programs/*.glsl)
     sauvc_auv/         AUV "ROV v3": mesh Fusion 360 (meshes/rov_v3.obj + .mtl), 6 thruster
                        frame Vectored + IMU + ArduPilotPlugin
                        (prop arena: gate, flare, drum, mat, ... nanti di sini juga)
@@ -28,8 +30,9 @@ src/sauvc_sim/
     bridge.yaml        ros_gz_bridge: /clock, /sim/ground_truth/odom, /sim/thruster/t1..t6
     ardusub_gz.parm    parameter tambahan ArduSub SITL
   launch/sim.launch.py
-  tools/generate_pool.py   ukuran kolam -> models/sauvc_pool/model.sdf
+  tools/generate_pool.py   ukuran kolam & tampilan air -> models/sauvc_pool, sauvc_water, sauvc_water_fx
 scripts/run_sitl.sh    ArduSub SITL --model JSON (UDP 9002 ke Gazebo)
+scripts/water_fx.sh    nyala/matikan efek air saat Gazebo jalan
 ```
 
 ## Build
@@ -55,6 +58,33 @@ ros2 launch bringup bringup.launch.py fcu_url:=tcp://127.0.0.1:5762 use_cameras:
 ```
 
 Port sama dengan `sauvc-27-win/docs/sitl.md`: MAVProxy tcp 5760 → udp 14550 (QGC), MAVROS tcp 5762.
+
+Tahapan testing lengkap: [docs/testing-gazebo.md](docs/testing-gazebo.md).
+
+### Efek air realistis
+
+Di world arena, air tampil seperti kolam sungguhan: permukaan beriak dengan pantulan langit dan
+kilau matahari, ubin dan nat, kaustik bergerak di lantai dan dinding, cahaya makin redup di bagian
+dalam, kabut air kehijauan sesuai jarak, dan Snell's window kalau melihat ke atas dari bawah air.
+Efek ini **visual saja**: fisika, gaya apung, dan lock-step SITL tidak berubah.
+
+```bash
+# Saat start (default true)
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf water_fx:=false
+
+# Saat Gazebo sedang jalan (simulasi tidak boleh di-pause)
+scripts/water_fx.sh on
+scripts/water_fx.sh off
+scripts/water_fx.sh status
+```
+
+- Hanya untuk world yang memakai `model://sauvc_water` (arena). Di `test_tank.sdf` flag diabaikan.
+- Warna air, kekeruhan (`WATER_EXTINCTION`), riak, kaustik, dan ubin diatur di bagian "Efek air"
+  `tools/generate_pool.py`, lalu jalankan ulang skrip itu. Arah matahari `SUN_DIR` harus sama
+  dengan light `sun` di world.
+- Batasan: kabut air dan kaustik hanya ada di kolam itu sendiri. AUV, gate, dan prop lain tetap
+  memakai material biasa (tidak berkabut), dan lantai/dinding versi efek tidak menerima bayangan.
+  Untuk tes vision, bandingkan hasil dengan efek nyala dan mati.
 
 ## Konvensi world
 

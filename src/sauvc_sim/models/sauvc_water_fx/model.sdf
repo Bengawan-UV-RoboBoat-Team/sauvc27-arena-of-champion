@@ -1,0 +1,279 @@
+<?xml version="1.0"?>
+<!--
+  DIBUAT OTOMATIS oleh tools/generate_pool.py. Jangan edit langsung; ubah konstanta
+  "Efek air" di skrip lalu jalankan ulang. Shader: materials/programs/*.glsl.
+
+  Air kolam realistis (efek air NYALA), pengganti model sauvc_water:
+    - surface_top / surface_bottom: riak bergerak, Fresnel, pantulan langit, kilau matahari,
+      Snell's window dan kabut air saat dilihat dari bawah.
+    - fx_floor_* / fx_wall_*: lapisan 4 mm, 6 mm di atas lantai/dinding asli.
+      Ubin 25 cm, garis lane, kaustik, cahaya teredam kedalaman, kabut air.
+  Visual saja, tanpa collision dan tanpa pengaruh ke fisika. Hanya pas untuk sauvc_pool.
+  Shader tidak memakai lampu Gazebo dan tidak menerima bayangan; objek lain (AUV, gate)
+  tetap memakai material biasa, jadi tidak kena kabut air.
+-->
+<sdf version="1.9">
+  <model name="sauvc_water_fx">
+    <static>true</static>
+    <link name="link">
+      <!-- Permukaan air: dua bidang (hadap atas / bawah), shader surface_fs -->
+      <visual name="surface_top"><pose>25 0 0 0 0 0</pose><cast_shadows>false</cast_shadows><geometry><plane><normal>0 0 1</normal><size>50 25</size></plane></geometry><transparency>0.5</transparency><material><ambient>0.20 0.55 0.75 1</ambient><diffuse>0.20 0.55 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular></material>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/surface_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sky_zenith</name><type>float_array</type><value>0.30 0.55 0.88</value></param>
+          <param><shader>fragment</shader><name>sky_horizon</name><type>float_array</type><value>0.78 0.87 0.95</value></param>
+          <param><shader>fragment</shader><name>ripple</name><type>float</type><value>0.045</value></param>
+          <param><shader>fragment</shader><name>side</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="surface_bottom"><pose>25 0 0 0 0 0</pose><cast_shadows>false</cast_shadows><geometry><plane><normal>0 0 -1</normal><size>50 25</size></plane></geometry><transparency>0.5</transparency><material><ambient>0.20 0.55 0.75 1</ambient><diffuse>0.20 0.55 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular></material>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/surface_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sky_zenith</name><type>float_array</type><value>0.30 0.55 0.88</value></param>
+          <param><shader>fragment</shader><name>sky_horizon</name><type>float_array</type><value>0.78 0.87 0.95</value></param>
+          <param><shader>fragment</shader><name>ripple</name><type>float</type><value>0.045</value></param>
+          <param><shader>fragment</shader><name>side</name><type>float</type><value>-1.0</value></param>
+        </plugin>
+      </visual>
+      <!-- Lapisan lantai: ubin, lane, kaustik, kabut air (shader pool_fs) -->
+      <visual name="fx_floor_shallow"><pose>0.9 0 -1.274 0 0 0</pose><geometry><box><size>1.8 25 0.004</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="fx_floor_slope"><pose>10.550247 0 -1.634005 0 0.04112 0</pose><geometry><box><size>17.514805 25 0.004</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="fx_floor_deep"><pose>34.65 0 -1.994 0 0 0</pose><geometry><box><size>30.7 25 0.004</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <!-- Lapisan dinding (sisi dalam kolam) -->
+      <visual name="fx_wall_shallow"><pose>0.006 0 -0.85 0 0 0</pose><geometry><box><size>0.004 25 2.3</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="fx_wall_deep"><pose>49.994 0 -0.85 0 0 0</pose><geometry><box><size>0.004 25 2.3</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="fx_wall_left"><pose>25 12.494 -0.85 0 0 0</pose><geometry><box><size>50 0.004 2.3</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+      <visual name="fx_wall_right"><pose>25 -12.494 -0.85 0 0 0</pose><geometry><box><size>50 0.004 2.3</size></box></geometry>
+        <plugin filename="gz-sim-shader-param-system" name="gz::sim::systems::ShaderParam">
+          <shader language="glsl">
+            <vertex>materials/programs/water_vs.glsl</vertex>
+            <fragment>materials/programs/pool_fs.glsl</fragment>
+          </shader>
+          <param><shader>vertex</shader><name>worldviewproj_matrix</name></param>
+          <param><shader>vertex</shader><name>world_matrix</name></param>
+          <param><shader>fragment</shader><name>camera_position</name></param>
+          <param><shader>fragment</shader><name>t</name><value>TIME</value></param>
+          <param><shader>fragment</shader><name>sun_dir</name><type>float_array</type><value>-0.3 0.2 -0.9</value></param>
+          <param><shader>fragment</shader><name>water_scatter</name><type>float_array</type><value>0.16 0.52 0.62</value></param>
+          <param><shader>fragment</shader><name>water_extinction</name><type>float_array</type><value>0.30 0.075 0.065</value></param>
+          <param><shader>fragment</shader><name>sun_color</name><type>float_array</type><value>1.0 0.97 0.9</value></param>
+          <param><shader>fragment</shader><name>ambient</name><type>float_array</type><value>0.35 0.42 0.48</value></param>
+          <param><shader>fragment</shader><name>caustic_strength</name><type>float</type><value>1.0</value></param>
+          <param><shader>fragment</shader><name>caustic_scale</name><type>float</type><value>2.4</value></param>
+          <param><shader>fragment</shader><name>tile_color</name><type>float_array</type><value>0.62 0.82 0.90</value></param>
+          <param><shader>fragment</shader><name>grout_color</name><type>float_array</type><value>0.85 0.90 0.90</value></param>
+          <param><shader>fragment</shader><name>tile_size</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>grout_width</name><type>float</type><value>0.008</value></param>
+          <param><shader>fragment</shader><name>lane_color</name><type>float_array</type><value>0.05 0.10 0.40</value></param>
+          <param><shader>fragment</shader><name>lane_y0</name><type>float</type><value>-8.75</value></param>
+          <param><shader>fragment</shader><name>lane_dy</name><type>float</type><value>2.5</value></param>
+          <param><shader>fragment</shader><name>lane_n</name><type>float</type><value>8.0</value></param>
+          <param><shader>fragment</shader><name>lane_w</name><type>float</type><value>0.25</value></param>
+          <param><shader>fragment</shader><name>lane_x0</name><type>float</type><value>2.0</value></param>
+          <param><shader>fragment</shader><name>lane_x1</name><type>float</type><value>48.0</value></param>
+          <param><shader>fragment</shader><name>lane_t_len</name><type>float</type><value>1.0</value></param>
+        </plugin>
+      </visual>
+    </link>
+  </model>
+</sdf>

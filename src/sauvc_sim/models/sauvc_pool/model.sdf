@@ -8,7 +8,7 @@
     x 1.8 .. 19.3   : lantai miring 17.5 m (1.28 -> 2 m, 2.36 derajat)
     x 19.3 .. 50    : main arena, kedalaman 2 m (30.7 m)
   Frame model: x sepanjang kolam dari dinding dangkal, y lebar (-12.5..12.5),
-  z = 0 permukaan air.
+  z = 0 permukaan air. Permukaan air ada di model sauvc_water / sauvc_water_fx.
 -->
 <sdf version="1.9">
   <model name="sauvc_pool">
@@ -72,8 +72,6 @@
       <visual name="lane8_s1_v"><pose>33.65 8.75 -1.997 0 0 0</pose><geometry><box><size>28.7 0.25 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
       <visual name="lane8_t0_v"><pose>2 8.75 -1.282229 0 0.04112 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
       <visual name="lane8_t1_v"><pose>48 8.75 -1.994 0 0 0</pose><geometry><box><size>0.25 1 0.002</size></box></geometry><material><ambient>0.05 0.10 0.40 1</ambient><diffuse>0.05 0.10 0.40 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <!-- Permukaan air: visual saja, tanpa collision -->
-      <visual name="water_surface"><pose>25 0 0 0 0 0</pose><cast_shadows>false</cast_shadows><transparency>0.6</transparency><geometry><plane><normal>0 0 1</normal><size>50 25</size></plane></geometry><material><ambient>0.20 0.55 0.75 1</ambient><diffuse>0.20 0.55 0.75 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
     </link>
   </model>
 </sdf>

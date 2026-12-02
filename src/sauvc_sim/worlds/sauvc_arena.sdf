@@ -68,7 +68,31 @@
       <pose>0 0 0 0 0 0</pose>
     </include>
 
-    <!-- TODO: starting zone, gate, orange flare -->
+    <!--
+      Air: sauvc_water (polos) atau sauvc_water_fx (realistis: riak, kaustik, kabut air).
+      Launch arg water_fx:=true mengganti include ini ke sauvc_water_fx sebelum Gazebo jalan;
+      saat jalan, ganti dengan scripts/water_fx.sh on|off. Nama "water" dipakai keduanya.
+    -->
+    <include>
+      <uri>model://sauvc_water</uri>
+      <name>water</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- ================= MAIN ARENA (x = 22 .. 50, 28 m dari dinding sisi dalam) ================= -->
+    <!--
+      Starting zone 140 x 140 cm (frame pipa mengapung).
+      x = 36: tengah-tengah antara dinding kanan (x = 50) dan batas main arena 28 m (x = 22).
+      y = -11.79: menempel dinding y = -12.5 (sisi Qualification Arena 1), seperti Figure 5
+      dan foto 2022; tepi luar frame 1 cm dari dinding.
+    -->
+    <include>
+      <uri>model://sauvc_start_zone</uri>
+      <name>start_zone</name>
+      <pose>36 -11.79 0 0 0 0</pose>
+    </include>
+
+    <!-- TODO: gate, orange flare -->
     <!-- TODO: mat hijau + 4 drum -->
     <!-- TODO: flare merah, kuning, biru -->
     <!-- TODO: Surfacing Square -->

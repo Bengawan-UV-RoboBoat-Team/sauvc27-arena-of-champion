@@ -2,7 +2,10 @@
 <!--
   Gate qualification SAUVC 2027 (tampak depan, lihat gambar gate qualification):
     - Lebar total 150 cm, termasuk 2 tiang.
-    - Tiang oranye: pipa 4 cm, tinggi 100 cm, dari z = 0 ke z = -1.0.
+    - Tiang oranye: pipa 4 cm, dari permukaan (z = 0) sampai dasar kolam (z = -1.617).
+      1.617 m = kedalaman lantai miring di x = 10 (posisi gate di sauvc_arena.sdf,
+      lihat floor_z() di tools/generate_pool.py). Kalau gate dipindah ke x lain,
+      sesuaikan panjang tiang (length) dan pose z (= -length / 2).
     - Pipa horizontal atas: panjang 150 cm, tebal 4 cm, tepat di atas
       permukaan air (sisi bawah pipa di z = 0).
 
@@ -18,12 +21,12 @@
     <link name="link">
       <!-- Tiang kiri (+y) -->
       <collision name="pole_left_c">
-        <pose>0 0.73 -0.5 0 0 0</pose>
-        <geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <pose>0 0.73 -0.8085 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.617</size></box></geometry>
       </collision>
       <visual name="pole_left_v">
-        <pose>0 0.73 -0.5 0 0 0</pose>
-        <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+        <pose>0 0.73 -0.8085 0 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.617</length></cylinder></geometry>
         <material>
           <ambient>1.0 0.45 0.0 1</ambient>
           <diffuse>1.0 0.45 0.0 1</diffuse>
@@ -33,12 +36,12 @@
 
       <!-- Tiang kanan (-y) -->
       <collision name="pole_right_c">
-        <pose>0 -0.73 -0.5 0 0 0</pose>
-        <geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <pose>0 -0.73 -0.8085 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.617</size></box></geometry>
       </collision>
       <visual name="pole_right_v">
-        <pose>0 -0.73 -0.5 0 0 0</pose>
-        <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+        <pose>0 -0.73 -0.8085 0 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.617</length></cylinder></geometry>
         <material>
           <ambient>1.0 0.45 0.0 1</ambient>
           <diffuse>1.0 0.45 0.0 1</diffuse>

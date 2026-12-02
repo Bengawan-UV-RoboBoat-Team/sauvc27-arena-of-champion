@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!--
+  Starting zone SAUVC 2027 (rulebook 8.2, Figure 9: foto 2022).
+    - Area 140 x 140 cm di permukaan air, ditandai frame pipa PVC putih yang mengapung.
+    - 140 cm = ukuran LUAR frame. Pipa diameter 4 cm -> sumbu pipa di +-0.68 m.
+    - Pipa sedikit di atas air (sumbu z = 0.01), seperti frame yang mengapung.
+
+  Frame model:
+    - Origin di tengah area, tepat di permukaan air (z = 0).
+    - Statis (tidak ikut fisika apung); collision box tipis, visual cylinder.
+    - AUV diletakkan di dalam frame lalu menyelam sebelum keluar dari area ini.
+-->
+<sdf version="1.9">
+  <model name="sauvc_start_zone">
+    <static>true</static>
+    <link name="link">
+      <!-- Pipa sejajar x (panjang penuh 1.40 m) -->
+
+      <collision name="pipe_px_c">
+        <pose>0 0.6799999999999999 0.01 0 0 0</pose>
+        <geometry><box><size>1.4 0.04 0.04</size></box></geometry>
+      </collision>
+      <visual name="pipe_px_v">
+        <pose>0 0.6799999999999999 0.01 0 1.5707963 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+
+      <collision name="pipe_nx_c">
+        <pose>0 -0.6799999999999999 0.01 0 0 0</pose>
+        <geometry><box><size>1.4 0.04 0.04</size></box></geometry>
+      </collision>
+      <visual name="pipe_nx_v">
+        <pose>0 -0.6799999999999999 0.01 0 1.5707963 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+
+      <!-- Pipa sejajar y (1.32 m, di antara dua pipa sejajar x) -->
+
+      <collision name="pipe_py_c">
+        <pose>0.6799999999999999 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.04 1.32 0.04</size></box></geometry>
+      </collision>
+      <visual name="pipe_py_v">
+        <pose>0.6799999999999999 0 0.01 1.5707963 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.32</length></cylinder></geometry>
+        <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+
+      <collision name="pipe_ny_c">
+        <pose>-0.6799999999999999 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.04 1.32 0.04</size></box></geometry>
+      </collision>
+      <visual name="pipe_ny_v">
+        <pose>-0.6799999999999999 0 0.01 1.5707963 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.32</length></cylinder></geometry>
+        <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>
