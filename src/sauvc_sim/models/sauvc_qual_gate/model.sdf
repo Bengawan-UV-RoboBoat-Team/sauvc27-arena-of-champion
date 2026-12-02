@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!--
+  Gate qualification SAUVC 2027 (tampak depan, lihat gambar gate qualification):
+    - Lebar total 150 cm, termasuk 2 tiang.
+    - Tiang oranye: pipa 4 cm, tinggi 100 cm, dari z = 0 ke z = -1.0.
+    - Pipa horizontal atas: panjang 150 cm, tebal 4 cm, tepat di atas
+      permukaan air (sisi bawah pipa di z = 0).
+
+  Frame model:
+    - Origin di tengah gate, tepat di permukaan air (z = 0).
+    - Gate membentang sepanjang y; AUV melewati gate searah sumbu x.
+    - Lebar luar 1.50 m -> sumbu tiang di y = +-(0.75 - 0.02) = +-0.73.
+  Visual pakai cylinder (pipa), collision pakai box.
+-->
+<sdf version="1.9">
+  <model name="sauvc_qual_gate">
+    <static>true</static>
+    <link name="link">
+      <!-- Tiang kiri (+y) -->
+      <collision name="pole_left_c">
+        <pose>0 0.73 -0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+      </collision>
+      <visual name="pole_left_v">
+        <pose>0 0.73 -0.5 0 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+        <material>
+          <ambient>1.0 0.45 0.0 1</ambient>
+          <diffuse>1.0 0.45 0.0 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+
+      <!-- Tiang kanan (-y) -->
+      <collision name="pole_right_c">
+        <pose>0 -0.73 -0.5 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+      </collision>
+      <visual name="pole_right_v">
+        <pose>0 -0.73 -0.5 0 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.0</length></cylinder></geometry>
+        <material>
+          <ambient>1.0 0.45 0.0 1</ambient>
+          <diffuse>1.0 0.45 0.0 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+
+      <!-- Pipa horizontal atas: panjang 1.50 m, tebal 4 cm, sisi bawah di permukaan air -->
+      <collision name="top_bar_c">
+        <pose>0 0 0.02 0 0 0</pose>
+        <geometry><box><size>0.04 1.5 0.04</size></box></geometry>
+      </collision>
+      <visual name="top_bar_v">
+        <pose>0 0 0.02 1.5707963 0 0</pose>
+        <geometry><cylinder><radius>0.02</radius><length>1.5</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

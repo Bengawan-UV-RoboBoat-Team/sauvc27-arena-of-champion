@@ -72,7 +72,27 @@
     <!-- TODO: mat hijau + 4 drum -->
     <!-- TODO: flare merah, kuning, biru -->
     <!-- TODO: Surfacing Square -->
-    <!-- TODO: qualification arena -->
+    <!--
+      3 gate qualification di sisi kiri kolam (sisi dangkal), 10 m dari dinding x = 0
+      -> x = 10 (kedalaman lantai di sini ~1.62 m). Lebar 25 m dibagi 3 lajur, gate di tengah tiap lajur (y = -8.33, 0, 8.33).
+      Gate membentang sepanjang y, dilewati searah x. Ukuran: models/sauvc_qual_gate.
+    -->
+    <include>
+      <uri>model://sauvc_qual_gate</uri>
+      <name>qual_gate_1</name>
+      <pose>10 -8.333 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_qual_gate</uri>
+      <name>qual_gate_2</name>
+      <pose>10 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_qual_gate</uri>
+      <name>qual_gate_3</name>
+      <pose>10 8.333 0 0 0 0</pose>
+    </include>
+    <!-- TODO: starting point qualification -->
 
     <include>
       <uri>model://sauvc_auv</uri>
