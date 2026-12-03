@@ -180,27 +180,27 @@
     -->
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster1_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster2_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster3_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster4_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster5_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster6_joint</joint_name>
-      <thrust_coefficient>0.02</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
 
     <!-- Posisi sebenarnya (ground truth) -> /sim/ground_truth/odom -->
