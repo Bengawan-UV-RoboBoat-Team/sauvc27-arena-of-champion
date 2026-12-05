@@ -3,7 +3,7 @@
 Arena virtual SAUVC 2027 di **Gazebo Harmonic**, tersambung ke **ArduSub SITL** dan
 workspace [`sauvc-27-win`](../sauvc-27-win) lewat MAVROS.
 
-Status: **kolam arena 50 x 25 m sudah ada, props belum.** Sensor (kamera, sonar) menyusul.
+Status: **kolam arena 50 x 25 m, gate navigasi, dan orange flare sudah ada, props lain belum.** Sensor (kamera, sonar) menyusul.
 
 ## Environment
 
@@ -18,14 +18,16 @@ ArduSub SITL di `~/ardupilot/build/sitl/bin/ardusub`. Path lain lewat env
 src/sauvc_sim/
   worlds/
     test_tank.sdf      kolam uji 12 x 8 x 2 m (cek rantai Gazebo <-> SITL)
-    sauvc_arena.sdf    arena SAUVC 2027: kolam sudah, props TODO
+    sauvc_arena.sdf    arena SAUVC 2027: kolam, starting zone, gate qualification, gate navigasi, orange flare; props lain TODO
   models/
     sauvc_pool/        kolam 50 x 25 m (DIBUAT OTOMATIS, jangan edit langsung)
     sauvc_water/       permukaan air polos (DIBUAT OTOMATIS)
     sauvc_water_fx/    air realistis (DIBUAT OTOMATIS, kecuali shader materials/programs/*.glsl)
     sauvc_auv/         AUV "ROV v3": mesh Fusion 360 (meshes/rov_v3.obj + .mtl), 6 thruster
                        frame Vectored + IMU + ArduPilotPlugin
-                       (prop arena: gate, flare, drum, mat, ... nanti di sini juga)
+    sauvc_orange_flare/ orange flare 150 cm, diameter 15 cm, pemberat di lantai (posisi diacak launch)
+    sauvc_nav_gate/    gate navigasi 150 x 150 cm, warna 2024, kotak dasar PVC 2022 (posisi diacak launch)
+                       (prop arena lain: flare R/Y/B, drum, mat, ... nanti di sini juga)
   config/
     bridge.yaml        ros_gz_bridge: /clock, /sim/ground_truth/odom, /sim/thruster/t1..t6
     ardusub_gz.parm    parameter tambahan ArduSub SITL
@@ -60,6 +62,30 @@ ros2 launch bringup bringup.launch.py fcu_url:=tcp://127.0.0.1:5762 use_cameras:
 Port sama dengan `sauvc-27-win/docs/sitl.md`: MAVProxy tcp 5760 → udp 14550 (QGC), MAVROS tcp 5762.
 
 Tahapan testing lengkap: [docs/testing-gazebo.md](docs/testing-gazebo.md).
+
+### Posisi prop acak (orange flare, gate navigasi)
+
+Di world arena, setiap launch menaruh prop ini di posisi acak dalam zona rulebook (Figure 5).
+z otomatis = tinggi lantai di posisi x.
+
+| Prop | Zona | Argumen |
+| --- | --- | --- |
+| Orange flare | 4–8 m dari dinding sisi starting zone (y = −8.5 … −4.5), x = 10.5 … 49.5 (batas qualification arena sampai dinding kanan, margin 0.5 m) | `orange_flare`, `orange_flare_seed` |
+| Gate navigasi | Garis ~12 m dari dinding sisi starting zone (y = −0.5), sepanjang main arena 28 m dari dinding kanan: x = 23 … 49 (margin 1 m). AUV lewat searah +y, tiang merah di −x | `nav_gate`, `nav_gate_seed` |
+
+```bash
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf                         # semua acak, seed dicetak di log
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf orange_flare_seed:=42   # posisi flare acak yang sama lagi
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf orange_flare:=30,-6     # flare di x,y tetap
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf nav_gate:=30            # gate di x = 30 (y tetap di garis)
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf nav_gate:=world         # pose di file world
+```
+
+- Log launch: `[sim.launch] sauvc_arena: nav_gate di x=... y=... (acak, nav_gate_seed:=...)`.
+  Simpan seed-nya kalau ingin mengulang skenario yang sama.
+- Zona diatur di `RANDOM_PROPS` di `launch/sim.launch.py`. Prop acak baru: tambah entri di sana
+  (nama = `<name>` include di world) dan dua argumen launch `<prop>` / `<prop>_seed`.
+- Semua prop statis: tidak bergeser saat ditabrak (di lomba, menyentuh orange flare = abort).
 
 ### Efek air realistis
 

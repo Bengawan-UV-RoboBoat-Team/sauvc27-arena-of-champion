@@ -3,7 +3,8 @@ project(sauvc_sim)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY launch config worlds models
+# tools: launch memakai floor_z() dari tools/generate_pool.py
+install(DIRECTORY launch config worlds models tools
   DESTINATION share/${PROJECT_NAME})
 
 # source install/setup.bash -> model://... di models/ bisa ditemukan Gazebo
