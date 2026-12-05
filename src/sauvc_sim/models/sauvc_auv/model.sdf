@@ -177,10 +177,10 @@
     <!--
       Thruster: menerima gaya dorong (N) di
       /model/sauvc_auv/joint/thrusterN_joint/cmd_thrust (gz.msgs.Double).
-      Tanda thrust_coefficient = jenis baling-baling (CW/CCW), arah dorong tidak berubah.
-      Horizontal pola drone: saat maju, dilihat dari belakang AUV, depan kiri (2) CW,
-      depan kanan (1) CCW, belakang kiri (4) CCW, belakang kanan (3) CW.
-      Vertikal 5 dan 6 berlawanan supaya torsi reaksi tidak memutar AUV saat naik-turun.
+      Tanda thrust_coefficient = jenis baling-baling, arah dorong tidak berubah.
+      Mengikuti diagram frame Vectored ArduSub: hijau (1, 2, 5) = -0.24 = CCW,
+      biru (3, 4, 6) = +0.24 = CW. CW/CCW dilihat dari belakang thruster, searah gaya
+      dorongnya (saat AUV maju: dilihat dari belakang AUV ke depan).
     -->
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster1_joint</joint_name>
@@ -188,7 +188,7 @@
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster2_joint</joint_name>
-      <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+      <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster3_joint</joint_name>
@@ -196,15 +196,15 @@
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
       <namespace>sauvc_auv</namespace><joint_name>thruster4_joint</joint_name>
-      <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
-    </plugin>
-    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
-      <namespace>sauvc_auv</namespace><joint_name>thruster5_joint</joint_name>
       <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
     <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
-      <namespace>sauvc_auv</namespace><joint_name>thruster6_joint</joint_name>
+      <namespace>sauvc_auv</namespace><joint_name>thruster5_joint</joint_name>
       <thrust_coefficient>-0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <namespace>sauvc_auv</namespace><joint_name>thruster6_joint</joint_name>
+      <thrust_coefficient>0.24</thrust_coefficient><fluid_density>1000</fluid_density><propeller_diameter>0.076</propeller_diameter>
     </plugin>
 
     <!-- Posisi sebenarnya (ground truth) -> /sim/ground_truth/odom -->
