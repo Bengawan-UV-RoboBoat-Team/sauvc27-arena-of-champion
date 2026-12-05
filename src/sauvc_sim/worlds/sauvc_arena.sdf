@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Arena SAUVC 2027. Sudah: kolam (model sauvc_pool). Props menyusul.
+  Arena SAUVC 2027. Sudah: kolam, starting zone, gate qualification, gate navigasi, orange flare. Props lain menyusul.
 
   Acuan: sauvc-27-win/docs/The Singapore AUV Challenge 2027 Rulebook.md bagian 8
   dan docs/img/arena-2027.png.
@@ -92,7 +92,35 @@
       <pose>36 -11.79 0 0 0 0</pose>
     </include>
 
-    <!-- TODO: gate, orange flare -->
+    <!--
+      Gate navigasi (rulebook 9.1, Figure 5): di mana saja pada garis sejajar dinding, ~12 m dari
+      dinding sisi starting zone (y = -12.5) -> y = -0.5. Garis ini sepanjang main arena,
+      28 m dari dinding kanan: x = 22 .. 50.
+        x: 23 .. 49   (margin 1 m: kotak dasar gate lebar 1.5 m + pemberat)
+      yaw = +90 derajat: AUV lewat searah +y, tiang merah di -x (lihat models/sauvc_nav_gate).
+      Pose di bawah hanya default (tengah garis). launch/sim.launch.py menimpanya dengan posisi
+      acak (nav_gate:=random, default). Jangan ganti <name>: launch mencari "nav_gate".
+    -->
+    <include>
+      <uri>model://sauvc_nav_gate</uri>
+      <name>nav_gate</name>
+      <pose>36 -0.5 -2 0 0 1.5708</pose>
+    </include>
+    <!--
+      Orange flare (rulebook 9.1, Figure 5): di mana saja dalam zona 4-8 m dari dinding sisi
+      starting zone (y = -12.5), sebelum gate. Zona sepanjang x dari batas qualification arena
+      (x = 10) sampai dinding kanan (x = 50), yaitu 40 m dari dinding kanan.
+        x: 10.5 .. 49.5   (margin 0.5 m dari gate qualification di x = 10 dan dinding x = 50)
+        y: -8.5 .. -4.5
+      Pose di bawah hanya default (tengah zona). launch/sim.launch.py menimpanya dengan posisi
+      acak (orange_flare:=random, default) dan z = tinggi lantai di x itu.
+      Jangan ganti <name>: launch mencari "orange_flare".
+    -->
+    <include>
+      <uri>model://sauvc_orange_flare</uri>
+      <name>orange_flare</name>
+      <pose>30 -6.5 -2 0 0 0</pose>
+    </include>
     <!-- TODO: mat hijau + 4 drum -->
     <!-- TODO: flare merah, kuning, biru -->
     <!-- TODO: Surfacing Square -->
