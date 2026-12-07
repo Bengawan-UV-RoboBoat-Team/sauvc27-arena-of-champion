@@ -18,6 +18,10 @@ cameras (default true): kamera depan & bawah AUV. Gazebo merender pinhole, node 
 menambahkan pembiasan air (Snell) dan publish /camera/front/image_raw, /camera/bottom/image_raw
 (sama dengan robot). false = node tidak jalan (sensor Gazebo tetap merender).
 
+gpu (default auto): GPU untuk render Gazebo (GUI + kamera). auto = NVIDIA lewat PRIME offload kalau
+driver NVIDIA ada (/proc/driver/nvidia), selain itu GPU default (di laptop hybrid: Intel bawaan).
+nvidia / default = paksa. Di laptop ini NVIDIA ~3x lebih cepat merender kamera daripada Intel.
+
 water_fx (default true): air kolam realistis (riak, kaustik, ubin, kabut air) di world yang
 memakai model://sauvc_water. Visual saja, fisika sama. Saat jalan: scripts/water_fx.sh on|off.
 
@@ -42,7 +46,7 @@ import tempfile
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
-                            IncludeLaunchDescription, OpaqueFunction)
+                            IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -176,6 +180,19 @@ def prepare_world(context, share, world):
     return out
 
 
+def gpu_env(context):
+    """Env PRIME offload supaya Gazebo merender di GPU NVIDIA (laptop hybrid Intel + NVIDIA)."""
+    mode = LaunchConfiguration('gpu').perform(context).strip().lower()
+    if mode not in ('auto', 'nvidia', 'default'):
+        raise RuntimeError(f'gpu:={mode} tidak valid. Pakai auto, nvidia, atau default')
+    use_nvidia = mode == 'nvidia' or (mode == 'auto' and os.path.exists('/proc/driver/nvidia'))
+    print(f'[sim.launch] GPU render: {"NVIDIA (PRIME offload)" if use_nvidia else "default"}')
+    if not use_nvidia:
+        return []
+    return [SetEnvironmentVariable('__NV_PRIME_RENDER_OFFLOAD', '1'),
+            SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')]
+
+
 def gazebo(context):
     share = get_package_share_directory(PKG)
     world = LaunchConfiguration('world').perform(context)
@@ -186,7 +203,7 @@ def gazebo(context):
     args = f'-r -v {LaunchConfiguration("verbose").perform(context)} {world}'
     if not is_true(LaunchConfiguration('gui').perform(context)):
         args = '-s ' + args
-    return [IncludeLaunchDescription(
+    return gpu_env(context) + [IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
         launch_arguments={'gz_args': args, 'on_exit_shutdown': 'true'}.items(),
@@ -203,6 +220,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', description='Buka GUI Gazebo'),
         DeclareLaunchArgument('verbose', default_value='3', description='Level log Gazebo 0-4'),
         DeclareLaunchArgument('bridge', default_value='true', description='Jalankan ros_gz_bridge'),
+        DeclareLaunchArgument('gpu', default_value='auto',
+                              description='GPU render Gazebo: auto (NVIDIA kalau ada), nvidia, default'),
         DeclareLaunchArgument('cameras', default_value='true',
                               description='Kamera depan & bawah dengan pembiasan air '
                                           '-> /camera/front|bottom/image_raw'),

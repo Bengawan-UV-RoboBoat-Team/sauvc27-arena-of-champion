@@ -139,6 +139,10 @@ ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf cameras:=false   # ta
 ros2 run rqt_image_view rqt_image_view /camera/front/image_raw
 ```
 
+- **fps kamera = 30 × real-time factor (RTF) simulasi.** RTF rendah → gambar patah-patah. Tanpa
+  SITL, Gazebo lock-step menunggu SITL sehingga RTF ~0.2. Render memakai GPU NVIDIA lewat PRIME
+  offload (`gpu:=auto`, default; `gpu:=default` untuk GPU bawaan). Di laptop RTX 2050 + Intel UHD,
+  NVIDIA ~3x lebih cepat merender kamera daripada Intel.
 - Posisi kamera **[CEK desain]**: mesh ROV v3 belum punya dudukan kamera. Depan tepat di depan
   tutup akrilik (x = 0.27, sumbu tabung), bawah di bawah struktur terbawah (x = 0.10, z = −0.255).
 - `vision` di `sauvc-27-win` memakai `hfov_deg: 70.4` (nilai udara) untuk menghitung sudut ke objek.
