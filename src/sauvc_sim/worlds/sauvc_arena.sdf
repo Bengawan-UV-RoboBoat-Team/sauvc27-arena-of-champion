@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Arena SAUVC 2027. Sudah: kolam, starting zone, gate qualification, gate navigasi, orange flare. Props lain menyusul.
+  Arena SAUVC 2027. Sudah: kolam, starting zone, gate qualification, gate navigasi, orange flare, flare merah/kuning/biru. Props lain menyusul.
 
   Acuan: sauvc-27-win/docs/The Singapore AUV Challenge 2027 Rulebook.md bagian 8
   dan docs/img/arena-2027.png.
@@ -122,7 +122,30 @@
       <pose>30 -6.5 -2 0 0 0</pose>
     </include>
     <!-- TODO: mat hijau + 4 drum -->
-    <!-- TODO: flare merah, kuning, biru -->
+    <!--
+      Flare merah, kuning, biru (rulebook "Flares", flares-2024.jpg): tiang 80 cm, diameter ~1.6 cm,
+      bola golf di atasnya. Di mana saja di main arena:
+        x: 22.5 .. 49.5, y: -12 .. 12   (margin 0.5 m dari dinding dan batas main arena x = 22)
+      Dinamis: didorong AUV tiang bergeser / terguling, bola golf jatuh (models/sauvc_flare_*).
+      Pose di bawah hanya default. launch/sim.launch.py menimpanya dengan posisi acak
+      (flare_red:=random dst., default) yang tidak bertumpuk dengan prop lain, z = tinggi lantai.
+      Jangan ganti <name>: launch mencari "flare_red", "flare_yellow", "flare_blue".
+    -->
+    <include>
+      <uri>model://sauvc_flare_red</uri>
+      <name>flare_red</name>
+      <pose>40 4 -2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_flare_yellow</uri>
+      <name>flare_yellow</name>
+      <pose>40 6 -2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_flare_blue</uri>
+      <name>flare_blue</name>
+      <pose>40 8 -2 0 0 0</pose>
+    </include>
     <!-- TODO: Surfacing Square -->
     <!--
       3 gate qualification di sisi kiri kolam (sisi dangkal), 10 m dari dinding x = 0

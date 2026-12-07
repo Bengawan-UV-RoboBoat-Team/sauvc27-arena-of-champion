@@ -85,7 +85,47 @@
         <update_rate>1000</update_rate>
       </sensor>
 
-      <!-- Sensor (kamera, sonar) ditambahkan nanti setelah world selesai. -->
+      <!--
+        Kamera depan & bawah: Logitech C920 / C922 (640x480, 30 fps, HFOV 70.42 derajat di udara),
+        di balik jendela datar housing. Di dalam air FOV menyempit (Snell, n = 1.333):
+        H 51.3, V 41.1, diagonal 59.5 derajat, tengah gambar diperbesar ~1.33x, pinggir pincushion.
+        ogre2 tidak mendukung <distortion>, jadi sensor ini merender pinhole dengan focal efektif
+        (horizontal_fov 55.79 derajat) dan nodes/underwater_camera.py memetakan ulang tiap piksel.
+        Hitungan: tools/camera_refraction.py.
+        Posisi [CEK desain]: mesh ROV v3 belum punya dudukan kamera.
+          depan: tepat di depan tutup akrilik depan (x = 0.264), di sumbu tabung, menghadap +x.
+          bawah: di bawah struktur terbawah (z = -0.248), menghadap -z, atas gambar = depan AUV.
+      -->
+      <sensor name="front_camera" type="camera">
+        <!-- depan: menghadap +x -->
+        <pose>0.27 0 0 0 0 0</pose>
+        <gz_frame_id>front_camera_link</gz_frame_id>
+        <camera>
+          <!-- Pinhole f_w = n * f_a (55.79 deg). Pembiasan Snell dikerjakan nodes/underwater_camera.py
+               -> /camera/front/image_raw dengan HFOV di air 51.3 deg (C920 di udara 70.42 deg). -->
+          <horizontal_fov>0.97377</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.02</near><far>50</far></clip>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <topic>sauvc_auv/camera/front/image_pinhole</topic>
+      </sensor>
+      <sensor name="bottom_camera" type="camera">
+        <!-- bawah: pitch +90 derajat -> menghadap -z, atas gambar = +x -->
+        <pose>0.10 0 -0.255 0 1.5708 0</pose>
+        <gz_frame_id>bottom_camera_link</gz_frame_id>
+        <camera>
+          <!-- Pinhole f_w = n * f_a (55.79 deg). Pembiasan Snell dikerjakan nodes/underwater_camera.py
+               -> /camera/bottom/image_raw dengan HFOV di air 51.3 deg (C920 di udara 70.42 deg). -->
+          <horizontal_fov>0.97377</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.02</near><far>50</far></clip>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <topic>sauvc_auv/camera/bottom/image_pinhole</topic>
+      </sensor>
     </link>
 
     <!--

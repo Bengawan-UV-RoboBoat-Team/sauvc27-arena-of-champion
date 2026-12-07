@@ -8,6 +8,9 @@ install(DIRECTORY launch config worlds models tools
   DESTINATION share/${PROJECT_NAME})
 
 # source install/setup.bash -> model://... di models/ bisa ditemukan Gazebo
+# Node Python: pembiasan kamera bawah air (ros2 run sauvc_sim underwater_camera.py)
+install(PROGRAMS nodes/underwater_camera.py DESTINATION lib/${PROJECT_NAME})
+
 ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/hooks/${PROJECT_NAME}.dsv.in")
 
 ament_package()

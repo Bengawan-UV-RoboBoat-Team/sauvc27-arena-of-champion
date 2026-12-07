@@ -1,6 +1,6 @@
 # ros_gz_bridge: topic Gazebo -> ROS 2.
-# Topic khusus simulasi di /sim/... Topic sensor (kamera, sonar) ditambahkan nanti,
-# dengan nama sesuai sauvc-27-win/docs/architecture.md "Topic utama".
+# Topic khusus simulasi di /sim/... Topic sensor memakai nama sesuai
+# sauvc-27-win/docs/architecture.md "Topic utama".
 
 - ros_topic_name: /clock
   gz_topic_name: /clock
@@ -45,4 +45,18 @@
   gz_topic_name: /model/sauvc_auv/joint/thruster6_joint/cmd_thrust
   ros_type_name: std_msgs/msg/Float64
   gz_type_name: gz.msgs.Double
+  direction: GZ_TO_ROS
+
+# --- Kamera: gambar pinhole mentah dari Gazebo. nodes/underwater_camera.py menambahkan
+#     pembiasan air lalu publish /camera/front/image_raw dan /camera/bottom/image_raw. ---
+- ros_topic_name: /sim/camera/front/image_pinhole
+  gz_topic_name: sauvc_auv/camera/front/image_pinhole
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /sim/camera/bottom/image_pinhole
+  gz_topic_name: sauvc_auv/camera/bottom/image_pinhole
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
   direction: GZ_TO_ROS
