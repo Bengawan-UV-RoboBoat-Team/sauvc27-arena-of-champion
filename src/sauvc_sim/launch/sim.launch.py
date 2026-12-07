@@ -16,6 +16,12 @@ Contoh:
   ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf drums:=2                # drum biru di slot 2 (0..3)
   ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf drums_seed:=42          # urutan warna drum acak sama lagi
 
+spawn (default start_zone): posisi awal AUV di world arena. start_zone = pose sauvc_auv di file world
+(starting zone main arena). qualification = misi kualifikasi: menempel dinding dangkal (x = 0)
+menghadap +x ke gate kualifikasi lajur qual_lane (1, 2, 3; default 2 = tengah, y = 0).
+  ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf spawn:=qualification
+  ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf spawn:=qualification qual_lane:=1
+
 cameras (default true): kamera depan & bawah AUV. Gazebo merender pinhole, node underwater_camera
 menambahkan pembiasan air (Snell) dan publish /camera/front/image_raw, /camera/bottom/image_raw
 (sama dengan robot). false = node tidak jalan (sensor Gazebo tetap merender).
@@ -80,6 +86,12 @@ RANDOM_PROPS = {
 }
 CLEARANCE = 1.0      # jarak bebas minimum antar jejak prop acak (m), supaya AUV bisa lewat di antaranya
 MAX_TRIES = 1000
+
+# Spawn misi kualifikasi (rulebook 8.1: AUV harus menyentuh dinding saat mulai).
+# Ujung belakang mesh ROV v3 di x = -0.3315 (frame model), muka dinding dangkal di x = 0
+# -> origin AUV di x = 0.335 (celah 3.5 mm). Yaw 0 = menghadap +x ke gate.
+QUAL_SPAWN_X = 0.335
+QUAL_SPAWN_Z = -0.2
 
 DRUM_NAMES = ('drum_blue', 'drum_red_1', 'drum_red_2', 'drum_red_3')
 DRUM_DX = (-2.7, -0.9, 0.9, 2.7)   # posisi relatif terhadap tengah target_zone (8 x 2 m)
@@ -217,6 +229,24 @@ def place_drums(sdf, world_name, mode, seed, placed):
     return sdf
 
 
+def place_auv(sdf, world_name, spawn, lane):
+    """Pose awal AUV: start_zone (pose di file world) atau qualification (dinding, hadap gate)."""
+    spawn = spawn.strip().lower()
+    if spawn == 'start_zone':
+        return sdf
+    if spawn != 'qualification':
+        raise RuntimeError(f'spawn:={spawn} tidak valid. Pakai start_zone atau qualification')
+    auv = pose_pattern('sauvc_auv')
+    gate = pose_pattern(f'qual_gate_{lane.strip()}').search(sdf)
+    if not auv.search(sdf) or not gate:
+        raise RuntimeError(f'spawn:=qualification butuh include sauvc_auv dan qual_gate_{lane} '
+                           f'di world {world_name} (qual_lane 1, 2, atau 3)')
+    y = float(gate.group(2).split()[1])
+    print(f'[sim.launch] {world_name}: AUV spawn qualification lajur {lane} '
+          f'x={QUAL_SPAWN_X} y={y:.3f}, menghadap +x (heading SITL 90)')
+    return auv.sub(rf'\g<1>{QUAL_SPAWN_X} {y:.3f} {QUAL_SPAWN_Z} 0 0 0\g<3>', sdf)
+
+
 def prepare_world(context, share, world):
     """Terapkan water_fx dan posisi prop acak. Kalau berubah, tulis salinan world ke /tmp."""
     with open(world) as fh:
@@ -224,6 +254,9 @@ def prepare_world(context, share, world):
     name = os.path.splitext(os.path.basename(world))[0]
     sdf = apply_water_fx(original, name,
                          is_true(LaunchConfiguration('water_fx').perform(context)))
+    sdf = place_auv(sdf, name,
+                    LaunchConfiguration('spawn').perform(context),
+                    LaunchConfiguration('qual_lane').perform(context))
     floor_z = floor_z_func(share)
     placed = {}
     sdf = place_drums(sdf, name,
@@ -285,6 +318,11 @@ def generate_launch_description():
         DeclareLaunchArgument('bridge', default_value='true', description='Jalankan ros_gz_bridge'),
         DeclareLaunchArgument('gpu', default_value='auto',
                               description='GPU render Gazebo: auto (NVIDIA kalau ada), nvidia, default'),
+        DeclareLaunchArgument('spawn', default_value='start_zone',
+                              description='Posisi awal AUV: start_zone (pose di file world) atau '
+                                          'qualification (menempel dinding, menghadap gate kualifikasi)'),
+        DeclareLaunchArgument('qual_lane', default_value='2',
+                              description='Lajur gate kualifikasi untuk spawn:=qualification: 1, 2, 3'),
         DeclareLaunchArgument('cameras', default_value='true',
                               description='Kamera depan & bawah dengan pembiasan air '
                                           '-> /camera/front|bottom/image_raw'),

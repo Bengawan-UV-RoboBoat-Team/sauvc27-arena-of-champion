@@ -191,6 +191,10 @@ scripts/water_fx.sh status
 - Ubah ukuran kolam di konstanta `src/sauvc_sim/tools/generate_pool.py`, lalu jalankan
   `python3 src/sauvc_sim/tools/generate_pool.py`.
 - World ENU (+x timur). Heading SITL 0 = +y Gazebo; atur `SITL_LOCATION` heading sesuai pose spawn.
+- Spawn misi kualifikasi: `ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf spawn:=qualification`
+  (`qual_lane:=1|2|3`, default 2). AUV menempel dinding dangkal (x = 0.335, ujung belakang 3.5 mm dari
+  dinding) menghadap +x ke `qual_gate_<lane>`; jalankan SITL dengan
+  `SITL_LOCATION=1.3483,103.6831,0,90 scripts/run_sitl.sh`. Program: `mission_mode:=qualification`.
 - Salin blok `<physics>` (step 1 ms) dan `<plugin>` world dari `sauvc_arena.sdf` ke world baru:
   lock-step ArduSub membutuhkannya.
 - Prop arena dibuat sebagai model terpisah di `models/` (statis, kecuali flare merah/kuning/biru dan bola golfnya).

@@ -202,12 +202,18 @@
       <name>qual_gate_3</name>
       <pose>10 8.333 0 0 0 0</pose>
     </include>
-    <!-- TODO: starting point qualification -->
+    <!--
+      Starting point qualification: tidak ada model sendiri. Launch arg spawn:=qualification
+      memindahkan sauvc_auv menempel dinding dangkal (x = 0.335) menghadap +x ke qual_gate_<qual_lane>.
+    -->
 
+    <!--
+      Di tengah starting zone main arena (36, -11.79), menghadap +y ke arah arena.
+      Jangan sisipkan apa pun di antara <name> dan <pose>: launch (spawn:=qualification) mencarinya.
+    -->
     <include>
       <uri>model://sauvc_auv</uri>
       <name>sauvc_auv</name>
-      <!-- Di tengah starting zone main arena (36, -11.79), menghadap +y ke arah arena -->
       <pose>36 -11.79 -0.2 0 0 1.5708</pose>
     </include>
   </world>

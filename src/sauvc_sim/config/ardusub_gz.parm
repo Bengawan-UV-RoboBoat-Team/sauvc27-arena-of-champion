@@ -4,3 +4,11 @@
 
 # Frame Vectored, sama dengan AUV (docs/architecture.md "Susunan thruster")
 FRAME_CONFIG 1
+
+# Noise barometer (= sensor kedalaman). Default SITL 0.2 m per sampel: EKF kedalaman melayang
+# +-0.3 m, home (diambil saat boot) meleset +0.15..+0.34 m, dan AUV berhenti 0.3 m lebih dangkal
+# dari target. sub.parm ArduPilot memakai 0.02, tapi tidak dimuat di jalur --model JSON ini.
+# Bar30 asli: resolusi 2 mm.
+SIM_BARO_RND 0.02
+SIM_BAR2_RND 0.02
+SIM_BAR3_RND 0.02

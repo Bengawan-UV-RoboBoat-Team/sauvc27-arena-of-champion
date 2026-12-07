@@ -367,9 +367,8 @@ Disarm lewat `/mavros/cmd/arming` dan catat bahwa disarm Lua belum teruji di sim
 kemampuan maju lurus pada kedalaman tertentu, bukan deteksi gate.
 
 Gate ada di x = 10, y = −8.33 / 0 / 8.33, lebar 1.5 m, tiang dari z = 0 sampai −1.0. Untuk tes ini,
-salin `sauvc_arena.sdf` atau ubah sementara pose `sauvc_auv` ke depan gate, mis. `4 0 -0.2 0 0 0`
-(menghadap +x ke `qual_gate_2`). Jangan commit perubahan pose ini sampai starting point
-qualification resmi dibuat.
+launch arena dengan `spawn:=qualification` (AUV menempel dinding x = 0, menghadap +x ke
+`qual_gate_2`; `qual_lane:=1|3` untuk lajur lain) dan program dengan `mission_mode:=qualification`.
 
 | Cek (ground truth) | Lulus kalau |
 |---|---|
