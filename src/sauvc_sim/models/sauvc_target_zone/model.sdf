@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  Target zone SAUVC 2027 (rulebook 9.2 "Target Acquisition", arena-top-2022.jpg, drums-2017.jpg).
+    - Mat/karpet hijau 8 x 2 m di dasar kolam, dengan 4 keping pemberat hitam di sudutnya.
+    - Tebal 1.5 cm (top z = 0.015 di atas lantai) supaya tetap di atas lapisan visual
+      sauvc_water_fx (fx_floor_deep berakhir di +0.008 m di atas lantai) tanpa z-fighting.
+
+  Frame model:
+    - Origin di tengah bawah mat, tepat di permukaan lantai kolam (z = 0).
+    - Panjang 8 m sepanjang x, lebar 2 m sepanjang y.
+    - Di sauvc_arena.sdf: x = 25 (tengah panjang kolam 0..50 m), y = 9.75
+      (tepi dalam menyentuh garis lane y = 8.75, tepi luar 1.75 m dari dinding y = 12.5), z = -2.
+-->
+<sdf version="1.9">
+  <model name="sauvc_target_zone">
+    <static>true</static>
+    <link name="link">
+      <!-- Karpet hijau 8 x 2 m -->
+      <collision name="mat_c">
+        <pose>0 0 0.0075 0 0 0</pose>
+        <geometry><box><size>8.0 2.0 0.015</size></box></geometry>
+      </collision>
+      <visual name="mat_v">
+        <pose>0 0 0.0075 0 0 0</pose>
+        <geometry><box><size>8.0 2.0 0.015</size></box></geometry>
+        <material>
+          <ambient>0.08 0.58 0.22 1</ambient>
+          <diffuse>0.08 0.62 0.24 1</diffuse>
+          <specular>0.05 0.08 0.05 1</specular>
+        </material>
+      </visual>
+
+      <!-- Pemberat hitam di keempat sudut mat (seperti arena-top-2022.jpg dan drums-2017.jpg) -->
+      <visual name="weight_pp_v">
+        <pose>3.80 0.80 0.0275 0 0 0</pose>
+        <geometry><cylinder><radius>0.14</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="weight_pn_v">
+        <pose>3.80 -0.80 0.0275 0 0 0</pose>
+        <geometry><cylinder><radius>0.14</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="weight_np_v">
+        <pose>-3.80 0.80 0.0275 0 0 0</pose>
+        <geometry><cylinder><radius>0.14</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="weight_nn_v">
+        <pose>-3.80 -0.80 0.0275 0 0 0</pose>
+        <geometry><cylinder><radius>0.14</radius><length>0.025</length></cylinder></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

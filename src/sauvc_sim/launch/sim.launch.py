@@ -13,6 +13,8 @@ Contoh:
   ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf nav_gate_seed:=5        # posisi gate acak yang sama lagi
   ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf flare_red:=40,3         # flare merah di x,y tetap
   ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf flare_blue_seed:=7      # flare biru acak yang sama lagi
+  ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf drums:=2                # drum biru di slot 2 (0..3)
+  ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf drums_seed:=42          # urutan warna drum acak sama lagi
 
 cameras (default true): kamera depan & bawah AUV. Gazebo merender pinhole, node underwater_camera
 menambahkan pembiasan air (Snell) dan publish /camera/front/image_raw, /camera/bottom/image_raw
@@ -79,6 +81,11 @@ RANDOM_PROPS = {
 CLEARANCE = 1.0      # jarak bebas minimum antar jejak prop acak (m), supaya AUV bisa lewat di antaranya
 MAX_TRIES = 1000
 
+DRUM_NAMES = ('drum_blue', 'drum_red_1', 'drum_red_2', 'drum_red_3')
+DRUM_DX = (-2.7, -0.9, 0.9, 2.7)   # posisi relatif terhadap tengah target_zone (8 x 2 m)
+MAT_THICKNESS = 0.015
+DRUM_RADIUS = 0.30
+
 
 def is_true(value):
     return value.strip().lower() in ('true', '1', 'yes', 'on')
@@ -111,10 +118,14 @@ def too_close(x, y, radius, placed):
     return None
 
 
+def pose_pattern(name):
+    return re.compile(rf'(<name>{name}</name>\s*<pose>)([^<]*)(</pose>)')
+
+
 def place_prop(sdf, world_name, prop, mode, seed, floor_z, placed):
     """Atur pose prop: random (dalam zona RANDOM_PROPS), world (biarkan), atau posisi manual.
     placed: {prop: (x, y, radius)} prop yang sudah ditaruh; diisi juga dengan prop ini."""
-    pattern = re.compile(rf'(<name>{prop}</name>\s*<pose>)([^<]*)(</pose>)')
+    pattern = pose_pattern(prop)
     match = pattern.search(sdf)
     if not match:
         return sdf
@@ -158,6 +169,54 @@ def place_prop(sdf, world_name, prop, mode, seed, floor_z, placed):
     return pattern.sub(rf'\g<1>{x:.3f} {y:.3f} {z:.4f} 0 0 {yaw:.4f}\g<3>', sdf)
 
 
+def place_drums(sdf, world_name, mode, seed, placed):
+    """Acak urutan warna 4 drum (1 biru + 3 merah) di atas target_zone setiap run."""
+    matches = {name: pose_pattern(name).search(sdf) for name in DRUM_NAMES}
+    if not all(matches.values()):
+        return sdf
+    mat_match = pose_pattern('target_zone').search(sdf)
+    if mat_match:
+        mx, my, mz, *_, myaw = (float(v) for v in mat_match.group(2).split())
+        slots = [(mx + dx * math.cos(myaw), my + dx * math.sin(myaw), mz + MAT_THICKNESS, myaw)
+                 for dx in DRUM_DX]
+    else:
+        slots = []
+        for name in DRUM_NAMES:
+            vals = [float(v) for v in matches[name].group(2).split()]
+            slots.append((vals[0], vals[1], vals[2], vals[5] if len(vals) >= 6 else 0.0))
+
+    mode = mode.strip().lower()
+    if mode == 'world':
+        for name in DRUM_NAMES:
+            x, y = (float(v) for v in matches[name].group(2).split()[:2])
+            placed[name] = (x, y, DRUM_RADIUS)
+        return sdf
+    if mode == 'random':
+        seed = int(seed) if seed.strip() else random.SystemRandom().randrange(1_000_000)
+        rng = random.Random(seed)
+        order = list(range(len(DRUM_NAMES)))
+        rng.shuffle(order)
+        how = f'acak, drums_seed:={seed}'
+    else:
+        try:
+            blue_slot = int(mode)
+        except ValueError:
+            blue_slot = -1
+        if not 0 <= blue_slot < len(DRUM_NAMES):
+            raise RuntimeError(f'drums:={mode} tidak valid. Pakai random, world, atau 0..3')
+        order = [blue_slot] + [i for i in range(len(DRUM_NAMES)) if i != blue_slot]
+        how = 'manual'
+
+    for name, slot_idx in zip(DRUM_NAMES, order):
+        x, y, z, yaw = slots[slot_idx]
+        placed[name] = (x, y, DRUM_RADIUS)
+        sdf = pose_pattern(name).sub(
+            rf'\g<1>{x:.3f} {y:.3f} {z:.4f} 0 0 {yaw:.4f}\g<3>', sdf)
+    bx, by, _, _ = slots[order[0]]
+    print(f'[sim.launch] {world_name}: drum_blue di slot {order[0]} x={bx:.2f} y={by:.2f} ({how})')
+    return sdf
+
+
 def prepare_world(context, share, world):
     """Terapkan water_fx dan posisi prop acak. Kalau berubah, tulis salinan world ke /tmp."""
     with open(world) as fh:
@@ -167,6 +226,10 @@ def prepare_world(context, share, world):
                          is_true(LaunchConfiguration('water_fx').perform(context)))
     floor_z = floor_z_func(share)
     placed = {}
+    sdf = place_drums(sdf, name,
+                      LaunchConfiguration('drums').perform(context),
+                      LaunchConfiguration('drums_seed').perform(context),
+                      placed)
     for prop in RANDOM_PROPS:
         sdf = place_prop(sdf, name, prop,
                          LaunchConfiguration(prop).perform(context),
@@ -245,6 +308,11 @@ def generate_launch_description():
             DeclareLaunchArgument(f'flare_{color}_seed', default_value='',
                                   description=f'Seed posisi acak flare {color} '
                                               '(kosong = acak tiap launch)'))],
+        DeclareLaunchArgument('drums', default_value='random',
+                              description='Urutan warna 4 drum di mat hijau: random (acak tiap run), '
+                                          'world (pose di file world), atau slot drum biru 0..3'),
+        DeclareLaunchArgument('drums_seed', default_value='',
+                              description='Seed urutan acak warna drum (kosong = acak tiap launch)'),
 
         # Model & plugin ArduPilot. (Env hook package juga menambah path models.)
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(share, 'models')),

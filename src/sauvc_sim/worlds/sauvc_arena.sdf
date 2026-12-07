@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Arena SAUVC 2027. Sudah: kolam, starting zone, gate qualification, gate navigasi, orange flare, flare merah/kuning/biru. Props lain menyusul.
+  Arena SAUVC 2027. Sudah: kolam, starting zone, target zone (mat hijau + 4 drum), gate qualification, gate navigasi, orange flare, flare merah/kuning/biru. Props lain menyusul.
 
   Acuan: sauvc-27-win/docs/The Singapore AUV Challenge 2027 Rulebook.md bagian 8
   dan docs/img/arena-2027.png.
@@ -121,7 +121,42 @@
       <name>orange_flare</name>
       <pose>30 -6.5 -2 0 0 0</pose>
     </include>
-    <!-- TODO: mat hijau + 4 drum -->
+    <!--
+      Target zone (rulebook 9.2, arena-top-2022.jpg): mat hijau 8 x 2 m di dasar kolam (z = -2),
+      tepat di tengah panjang kolam (x = 25, kolam 0..50 m) sisi seberang starting zone:
+      y = 9.75 (tepi dalam di garis lane y = 8.75, tepi luar 1.75 m dari dinding y = 12.5).
+    -->
+    <include>
+      <uri>model://sauvc_target_zone</uri>
+      <name>target_zone</name>
+      <pose>25 9.75 -2 0 0 0</pose>
+    </include>
+    <!--
+      4 drum target (rulebook 9.2, arena-top-2022.jpg): diameter 60 cm, kedalaman 30 cm,
+      3 merah + 1 biru berjajar di atas mat hijau (z = -1.985 = lantai -2 + tebal mat 0.015).
+      Pose di bawah hanya default. launch/sim.launch.py mengacak urutan warnanya di keempat slot
+      setiap run (drums:=random, default). Jangan ganti <name>: launch mencari drum_blue & drum_red_1..3.
+    -->
+    <include>
+      <uri>model://sauvc_drum_blue</uri>
+      <name>drum_blue</name>
+      <pose>22.3 9.75 -1.985 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_drum_red</uri>
+      <name>drum_red_1</name>
+      <pose>24.1 9.75 -1.985 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_drum_red</uri>
+      <name>drum_red_2</name>
+      <pose>25.9 9.75 -1.985 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sauvc_drum_red</uri>
+      <name>drum_red_3</name>
+      <pose>27.7 9.75 -1.985 0 0 0</pose>
+    </include>
     <!--
       Flare merah, kuning, biru (rulebook "Flares", flares-2024.jpg): tiang 80 cm, diameter ~1.6 cm,
       bola golf di atasnya. Di mana saja di main arena:
@@ -172,8 +207,8 @@
     <include>
       <uri>model://sauvc_auv</uri>
       <name>sauvc_auv</name>
-      <!-- Sementara di main arena; pindah ke starting zone setelah props dibuat -->
-      <pose>30 0 -0.2 0 0 0</pose>
+      <!-- Di tengah starting zone main arena (36, -11.79), menghadap +y ke arah arena -->
+      <pose>36 -11.79 -0.2 0 0 1.5708</pose>
     </include>
   </world>
 </sdf>
