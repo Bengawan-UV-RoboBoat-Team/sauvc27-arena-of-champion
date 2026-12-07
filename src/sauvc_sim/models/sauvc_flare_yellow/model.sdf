@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<!--
+  DIBUAT OTOMATIS oleh tools/generate_color_flares.py. Jangan edit langsung; ubah konstanta
+  di skrip lalu jalankan ulang.
+
+  Flare yellow SAUVC 2027: tinggi 80 cm, diameter 1.6 cm, bola golf di atasnya.
+  Origin model = tengah bawah pelat dasar, tepat di lantai kolam. Di world, pose z = tinggi lantai
+  (launch/sim.launch.py, floor_z()).
+  Dinamis: didorong AUV -> tiang bergeser / terguling, bola golf jatuh dari dudukan
+  (jatuh kalau tiang miring > 20 derajat atau tersentak).
+-->
+<sdf version="1.9">
+  <model name="sauvc_flare_yellow">
+    <!-- Wajib: bola dan tiang adalah dua link di model ini; tanpa self_collide bola menembus dudukan. -->
+    <self_collide>true</self_collide>
+
+    <link name="pole">
+      <inertial>
+        <pose>0 0 0.040407 0 0 0</pose>
+        <mass>2.15</mass>
+        <inertia>
+          <ixx>0.033691</ixx><iyy>0.033691</iyy><izz>0.007506</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- ===== Collision (box; volumenya menentukan daya apung) ===== -->
+      <collision name="base_c">
+        <pose>0 0 0.0125 0 0 0</pose>
+        <geometry><box><size>0.15 0.15 0.025</size></box></geometry>
+        <surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction></surface>
+      </collision>
+      <collision name="rod_c">
+        <pose>0 0 0.4125 0 0 0</pose>
+        <geometry><box><size>0.016 0.016 0.775</size></box></geometry>
+      </collision>
+      <collision name="lip_0_c">
+        <pose>0.008302 0 0.8015 0 0 0</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+      </collision>
+      <collision name="lip_1_c">
+        <pose>0 0.008302 0.8015 0 0 1.570796</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+      </collision>
+      <collision name="lip_2_c">
+        <pose>-0.008302 0 0.8015 0 0 3.141593</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+      </collision>
+      <collision name="lip_3_c">
+        <pose>0 -0.008302 0.8015 0 0 4.712389</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+      </collision>
+
+      <!-- ===== Visual ===== -->
+      <visual name="base_v">
+        <pose>0 0 0.0125 0 0 0</pose>
+        <geometry><box><size>0.15 0.15 0.025</size></box></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="rod_v">
+        <pose>0 0 0.4125 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.775</length></cylinder></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="lip_0_v">
+        <pose>0.008302 0 0.8015 0 0 0</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="lip_1_v">
+        <pose>0 0.008302 0.8015 0 0 1.570796</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="lip_2_v">
+        <pose>-0.008302 0 0.8015 0 0 3.141593</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="lip_3_v">
+        <pose>0 -0.008302 0.8015 0 0 4.712389</pose>
+        <geometry><box><size>0.002 0.006 0.003</size></box></geometry>
+        <material><ambient>0.95 0.75 0.10 1</ambient><diffuse>0.95 0.75 0.10 1</diffuse><emissive>0.24 0.19 0.02 1</emissive><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+    </link>
+
+    <link name="golf_ball">
+      <pose>0 0 0.823062 0 0 0</pose>
+      <inertial>
+        <mass>0.04593</mass>
+        <inertia>
+          <ixx>8.374e-06</ixx><iyy>8.374e-06</iyy><izz>8.374e-06</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="ball_c">
+        <geometry><sphere><radius>0.02135</radius></sphere></geometry>
+      </collision>
+      <visual name="ball_v">
+        <geometry><sphere><radius>0.02135</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.95 0.93 1</ambient><diffuse>0.95 0.95 0.93 1</diffuse>
+          <emissive>0.25 0.25 0.25 1</emissive><specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Hambatan air. Perkiraan 0.5 * rho * Cd * A, lihat tools/generate_color_flares.py. -->
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>pole</link_name>
+      <water_density>1000</water_density>
+      <xU>-0.5</xU>  <xUabsU>-9.5</xUabsU>
+      <yV>-0.5</yV>  <yVabsV>-9.5</yVabsV>
+      <zW>-0.5</zW>  <zWabsW>-13.5</zWabsW>
+      <kP>-0.05</kP> <kPabsP>-1</kPabsP>
+      <mQ>-0.05</mQ> <mQabsQ>-1</mQabsQ>
+      <nR>-0.001</nR> <nRabsR>-0.001</nRabsR>
+    </plugin>
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>golf_ball</link_name>
+      <water_density>1000</water_density>
+      <xU>-0.01</xU> <xUabsU>-0.336</xUabsU>
+      <yV>-0.01</yV> <yVabsV>-0.336</yVabsV>
+      <zW>-0.01</zW> <zWabsW>-0.336</zWabsW>
+      <kP>-1e-5</kP> <kPabsP>-1e-6</kPabsP>
+      <mQ>-1e-5</mQ> <mQabsQ>-1e-6</mQabsQ>
+      <nR>-1e-5</nR> <nRabsR>-1e-6</nRabsR>
+    </plugin>
+  </model>
+</sdf>
