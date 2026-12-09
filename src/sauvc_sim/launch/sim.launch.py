@@ -306,6 +306,28 @@ def gazebo(context):
     )]
 
 
+def recorder_nodes(context):
+    mode = LaunchConfiguration('recorder').perform(context).strip().lower()
+    if mode not in ('auto', 'true', '1', 'yes', 'on', 'false', '0', 'no', 'off'):
+        raise RuntimeError(f'recorder:={mode} tidak valid. Pakai auto, true, atau false')
+    cameras_on = is_true(LaunchConfiguration('cameras').perform(context))
+    has_display = bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+    gui_on = is_true(LaunchConfiguration('gui').perform(context))
+    enable = (cameras_on and gui_on and has_display) if mode == 'auto' else is_true(mode)
+    if not enable:
+        return []
+    return [Node(
+        package=PKG,
+        executable='camera_recorder.py',
+        name='camera_recorder',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'output_dir': LaunchConfiguration('record_dir').perform(context),
+        }],
+    )]
+
+
 def generate_launch_description():
     share = get_package_share_directory(PKG)
     plugin_dir = os.environ.get('ARDUPILOT_GAZEBO_DIR',
@@ -326,6 +348,11 @@ def generate_launch_description():
         DeclareLaunchArgument('cameras', default_value='true',
                               description='Kamera depan & bawah dengan pembiasan air '
                                           '-> /camera/front|bottom/image_raw'),
+        DeclareLaunchArgument('recorder', default_value='auto',
+                              description='Jendela preview & perekam kamera (tombol R): '
+                                          'auto (nyala saat cameras & gui aktif), true, atau false'),
+        DeclareLaunchArgument('record_dir', default_value=os.path.expanduser('~/sim_recordings'),
+                              description='Folder output file rekaman kamera'),
         DeclareLaunchArgument('water_fx', default_value='true',
                               description='Air kolam realistis (true) atau polos (false). '
                                           'Saat jalan: scripts/water_fx.sh on|off'),
@@ -366,4 +393,5 @@ def generate_launch_description():
         Node(package=PKG, executable='underwater_camera.py', name='underwater_camera',
              output='screen', parameters=[{'use_sim_time': True}],
              condition=IfCondition(LaunchConfiguration('cameras'))),
+        OpaqueFunction(function=recorder_nodes),
     ])
