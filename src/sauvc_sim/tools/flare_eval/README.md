@@ -46,3 +46,24 @@ Tiga susunan arena, masing-masing 575 gambar:
 
 Baseline HSV polos (rentang warna + syarat tegak, tanpa uji bentuk) di dataset yang sama: 0.41..0.43.
 Rincian dan kelemahan yang tersisa: `sauvc_ws/src/vision/README.md` repo AUV.
+
+## Uji posisi flare (flare_mapper)
+
+`sweep_map.py` menguji `flare_mapper` (repo AUV, package `localization`) memakai odometri ground truth sim:
+
+```bash
+# T1: sim dengan flare di posisi tetap
+ros2 launch sauvc_sim sim.launch.py world:=sauvc_arena.sdf gui:=false recorder:=false \
+  flare_red:=30,4 flare_yellow:=34,7 flare_blue:=38,2
+# T2 dan T3 (repo AUV, source install/setup.bash, P=install/bringup/share/bringup/config/params.yaml)
+ros2 run vision vision_node --ros-args --params-file $P -p detector:=hsv -p cameras:="[front]" \
+  -p show:="'false'" -p record:="'false'" -p use_sim_time:=true
+ros2 run localization flare_mapper --ros-args --params-file $P \
+  -p odom_topic:=/sim/ground_truth/odom -p use_sim_time:=true
+# T4
+python3 sweep_map.py
+```
+
+Hasil 2026-12-12, satu sapuan: merah (30.09, 4.03) error 9 cm, kuning (33.96, 7.03) 5 cm, biru (38.01, 2.02)
+2 cm. Replay offline dataset A/B/C (deteksi + pose GT, yaw diberi noise 1°): satu pengukuran median 11-13 cm,
+posisi di peta 1-6 cm.
