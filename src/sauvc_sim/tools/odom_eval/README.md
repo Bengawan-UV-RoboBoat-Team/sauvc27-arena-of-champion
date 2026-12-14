@@ -33,3 +33,8 @@ python3 replay.py /tmp/odom_run1/bag --gt-z --gt-att   # pakai z / attitude grou
   di bag dengan parameter lain, tanpa sim. `sigma_acc` 0.3: error maks 1.71 m (flow saat mengerem ditolak
   gerbang); 2.0: 0.59 m.
 - Hasil akhir (`sigma_acc` 2.0, 30 fps, `surface_z` -0.063): error maks 0.73 m, akhir 0.72 m dari 37 m (1.9%).
+
+## Pantau langsung (teleop / misi)
+
+`python3 live_compare.py`: tiap 1 s mencetak `/localization/odom` di samping `/sim/ground_truth/odom`, error, sigma,
+kecepatan, dan `/flares/map`. Jalankan `localization_node` dengan `initial_xy` = posisi spawn supaya sebanding.
