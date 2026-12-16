@@ -8,8 +8,8 @@ install(DIRECTORY launch config worlds models tools
   DESTINATION share/${PROJECT_NAME})
 
 # source install/setup.bash -> model://... di models/ bisa ditemukan Gazebo
-# Node Python: pembiasan kamera bawah air & perekam kamera
-install(PROGRAMS nodes/underwater_camera.py nodes/camera_recorder.py DESTINATION lib/${PROJECT_NAME})
+# Node Python: pembiasan kamera bawah air, perekam kamera, mirror real AUV
+install(PROGRAMS nodes/underwater_camera.py nodes/camera_recorder.py nodes/real_auv_mirror.py DESTINATION lib/${PROJECT_NAME})
 
 ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/hooks/${PROJECT_NAME}.dsv.in")
 

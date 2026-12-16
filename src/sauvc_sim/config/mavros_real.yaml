@@ -1,0 +1,36 @@
+# Konfigurasi MAVROS untuk Cube Orange real AUV pada mode mirror paralel (/real/mavros).
+# Dipakai oleh launch/real_mirror.launch.py bersama simulasi Gazebo + SITL (/mavros).
+
+/**:
+  ros__parameters:
+    fcu_url: "serial:///dev/ttyACM0:115200"
+    gcs_url: ""
+
+    tgt_system: 1
+    tgt_component: 1
+
+    # Wajib 255 agar ArduSub menerima MANUAL_CONTROL dan heartbeat GCS.
+    system_id: 255
+    component_id: 191
+
+    fcu_protocol: "v2.0"
+
+    plugin_denylist:
+      - "*"
+    plugin_allowlist:
+      - sys_status       # /real/mavros/state
+      - sys_time
+      - command          # /real/mavros/cmd/arming
+      - param
+      - imu
+      - manual_control   # /real/mavros/manual_control/send
+      - rc_io            # /real/mavros/rc/out, /real/mavros/rc/override
+      - debug_value
+
+/**/sys:
+  ros__parameters:
+    min_voltage: [14.0]
+    disable_diag: false
+    heartbeat_rate: 1.0
+    heartbeat_mav_type: "GCS"
+    conn_timeout: 3.0
